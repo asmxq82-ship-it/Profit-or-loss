@@ -3,44 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ألعاب متنوعة - TON Wheel</title>
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <title>ألعاب TON — لوحة اللعب</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
+      --bg: #eef3f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --primary-soft: #e0f2fe;
-      --win: #16a34a;
-      --lose: #dc2626;
-      --warn: #d97706;
+      --line: #dbe3ee;
+      --brand: #0284c7;
+      --brand-2: #0369a1;
+      --brand-soft: #e0f2fe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
     body {
-      background: var(--bg);
-      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(2, 132, 199, 0.10), transparent 45%),
+        var(--bg);
+      color: var(--ink);
       min-height: 100vh;
       padding-bottom: 78px;
     }
 
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 14px 16px 24px;
-    }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 14px; }
 
-    /* شريط علوي احترافي */
+    /* الهيدر */
     .topbar {
       display: flex;
       align-items: center;
@@ -49,22 +45,21 @@
       margin-bottom: 14px;
     }
 
-    .user-chip {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .user-pill {
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 12px;
       padding: 8px 12px;
       font-size: 13px;
       font-weight: 700;
-      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 64%;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      white-space: nowrap;
+      max-width: 62%;
     }
 
-    .balance-box {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
+    .balance-card {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
       color: #fff;
       border-radius: 12px;
       padding: 8px 12px;
@@ -73,265 +68,156 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
     }
 
-    .page {
-      display: none;
-    }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.16s ease; }
 
-    .page.active {
-      display: block;
-      animation: fadeUp 0.18s ease;
-    }
-
-    @keyframes fadeUp {
+    @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
     }
 
-    .card-header {
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
     }
 
-    .card-title {
-      font-size: 16px;
-      font-weight: 800;
-    }
+    .card-title { font-size: 15px; font-weight: 800; }
 
-    .pill {
+    .tag {
       font-size: 11px;
       font-weight: 700;
+      background: var(--brand-soft);
+      color: var(--brand-2);
       padding: 4px 9px;
       border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
     }
 
-    .muted {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
+    .muted { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
 
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-
-    .field input,
-    .field textarea {
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .field input, .field textarea {
       width: 100%;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 11px;
       padding: 10px 12px;
       font-size: 14px;
-      color: var(--text);
       background: #fff;
+      color: var(--ink);
       outline: none;
     }
-
-    .field textarea {
-      min-height: 82px;
-      resize: vertical;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
-    }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--brand); }
 
     .btn {
       width: 100%;
       border: none;
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      background: var(--primary);
+      background: var(--brand);
       color: #fff;
-      transition: 0.15s;
     }
+    .btn:hover:not(:disabled) { background: var(--brand-2); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost { background: #e2e8f0; color: var(--ink); margin-top: 8px; }
+    .btn-ok { background: var(--ok); margin-top: 8px; }
+    .btn-bad { background: var(--bad-soft); color: var(--bad); margin-top: 10px; }
 
-    .btn:hover:not(:disabled) {
-      background: var(--primary-dark);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-      margin-top: 8px;
-    }
-
-    .btn-win {
-      background: var(--win);
-    }
-
-    .btn-danger {
-      background: #fee2e2;
-      color: var(--lose);
-      margin-top: 10px;
-    }
-
-    /* التبديل بين الألعاب */
-    .game-switcher {
+    /* تبديل الألعاب */
+    .game-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+      gap: 6px;
       margin-bottom: 12px;
     }
 
-    .switch-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
+    .game-tab {
+      border: 1px solid var(--line);
+      background: var(--surface);
       color: var(--muted);
       border-radius: 12px;
-      padding: 10px 6px;
+      padding: 9px 6px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
-
-    .switch-btn.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary-dark);
+    .game-tab.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-2);
     }
 
-    .game-panel {
-      display: none;
-      text-align: center;
-    }
+    .game-box { display: none; text-align: center; }
+    .game-box.active { display: block; }
 
-    .game-panel.active {
-      display: block;
-    }
-
-    /* مبلغ المشاركة (أقل شي 0.10) */
-    .bet-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
+    /* شريط الدفع */
+    .stake-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 13px;
+      padding: 12px;
       margin-bottom: 12px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
-
-    .bet-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .bet-row input {
+    .stake-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .stake-top input {
       flex: 1;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 14px;
-      font-weight: 800;
       text-align: center;
       direction: ltr;
+      font-weight: 800;
+      font-size: 14px;
     }
-
-    .bets {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .bet-chip {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
+    .stake-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .preset {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
       border-radius: 9px;
-      padding: 7px 4px;
+      padding: 6px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
+    .preset.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-2); }
 
-    .bet-chip.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary-dark);
-    }
-
-    /* عجلة الحظ */
-    .wheel-wrap {
-      position: relative;
-      width: 224px;
-      height: 224px;
-      margin: 14px auto;
-    }
-
+    /* العجلة */
+    .wheel-wrap { position: relative; width: 220px; height: 220px; margin: 12px auto; }
     .pointer {
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-top: 22px solid var(--text);
-      z-index: 5;
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      border-left: 11px solid transparent; border-right: 11px solid transparent;
+      border-top: 22px solid var(--ink); z-index: 3;
     }
+    canvas#wheel { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--line); }
 
-    canvas#wheel {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 5px solid #e2e8f0;
+    /* 5x5 قنابل */
+    .mines-bar {
+      display: flex; justify-content: space-between; font-size: 12px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 11px; padding: 8px 12px; margin-bottom: 10px;
     }
-
-    /* شبكة القنابل 5×5 */
-    .mines-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 800;
-      color: #334155;
-      margin-bottom: 10px;
-      background: #f1f5f9;
-      padding: 9px 12px;
-      border-radius: 11px;
-    }
-
     .mines-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin: 10px auto 12px;
-      max-width: 295px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+      max-width: 290px; margin: 0 auto 10px;
     }
-
-    .mine-cell {
+    .cell {
       aspect-ratio: 1 / 1;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
@@ -339,164 +225,67 @@
       font-size: 18px;
       font-weight: 800;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
     }
-
-    .mine-cell:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .mine-cell.safe {
-      background: #dcfce7;
-      border-color: var(--win);
-      color: #166534;
-    }
-
-    .mine-cell.bomb {
-      background: #fee2e2;
-      border-color: var(--lose);
-      color: #991b1b;
-    }
+    .cell.safe { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .cell.bomb { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 
     /* رقم الحظ */
-    .dice-box {
-      font-size: 44px;
-      font-weight: 900;
-      color: var(--primary-dark);
-      background: #f0f9ff;
-      border: 2px solid #bae6fd;
-      border-radius: 18px;
-      width: 112px;
-      height: 112px;
-      margin: 14px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .dice-num {
+      width: 106px; height: 106px; margin: 12px auto;
+      border-radius: 18px; background: var(--brand-soft); border: 2px solid #7dd3fc;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 42px; font-weight: 900; color: var(--brand-2);
     }
+    .dice-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    .dice-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .msg { margin-top: 10px; min-height: 22px; font-size: 13px; font-weight: 800; }
+    .msg.ok { color: var(--ok); }
+    .msg.bad { color: var(--bad); }
+    .msg.warn { color: var(--warn); }
 
-    .result {
-      margin-top: 10px;
-      min-height: 22px;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .result.win { color: var(--win); }
-    .result.lose { color: var(--lose); }
-    .result.warn { color: var(--warn); }
-
-    /* قسم TON */
     .wallet-box {
       border: 1px dashed #7dd3fc;
       background: #f8fbff;
       border-radius: 14px;
-      padding: 14px;
+      padding: 13px;
       text-align: center;
     }
-
-    .wallet-connect-wrap {
-      display: flex;
-      justify-content: center;
-      margin: 10px 0 8px;
-      min-height: 40px;
-    }
-
-    .wallet-addr {
-      font-size: 12px;
-      color: var(--primary-dark);
-      word-break: break-all;
-      direction: ltr;
-      margin-top: 6px;
-      font-weight: 700;
-    }
+    .wallet-addr { font-size: 12px; color: var(--brand-2); direction: ltr; word-break: break-all; margin-top: 6px; font-weight: 700; }
 
     .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
     }
+    .row:last-of-type { border-bottom: none; }
 
-    .row:last-of-type {
-      border-bottom: none;
+    /* شريط سفلي صغير */
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+      background: var(--surface); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, 1fr); z-index: 99;
     }
-
-    .status-note {
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--win);
-      min-height: 18px;
-    }
-
-    /* شريط سفلي صغير واحترافي */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      z-index: 99;
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.05);
-    }
-
     .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-
-    .nav-btn .ico {
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    .nav-btn.active {
-      color: var(--primary-dark);
-      background: #f0f9ff;
-    }
+    .nav-btn.active { color: var(--brand-2); background: #f0f9ff; }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <header class="topbar">
-      <div class="user-chip" id="topUser">حسابي</div>
-      <div class="balance-box">
-        <span>TON</span>
-        <span id="topBalance">0.10</span>
-      </div>
+      <div class="user-pill" id="topUser">حسابي</div>
+      <div class="balance-card"><span>TON</span><span id="topBalance">0.10</span></div>
     </header>
 
     <!-- 1. ملف شخصي -->
     <section id="page-profile" class="page">
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
           <div class="card-title">الملف الشخصي</div>
-          <span class="pill">مكافأة دخول 0.10</span>
+          <span class="tag">هدية دخول 0.10</span>
         </div>
         <div class="field">
           <label for="profileName">الاسم</label>
@@ -507,242 +296,266 @@
           <textarea id="profileBio" placeholder="اكتب نبذة قصيرة عنك..."></textarea>
         </div>
         <button class="btn" id="saveProfileBtn">حفظ التعديلات</button>
-        <div class="status-note" id="profileMsg"></div>
+        <div class="msg ok" id="profileMsg"></div>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">ربط عملة ومحفظة TON</div>
-          <span class="pill" id="walletBadge">غير مرتبط</span>
+        <div class="card-head">
+          <div class="card-title">ربط محفظة وعملة TON</div>
+          <span class="tag" id="walletBadge">غير مرتبط</span>
         </div>
         <div class="wallet-box">
-          <p class="muted">اربط محفظتك عبر TON Connect أو احفظ عنوان محفظة TON مباشرة</p>
-          <div class="wallet-connect-wrap">
-            <div id="ton-connect-btn"></div>
+          <p class="muted">احفظ عنوان محفظة TON مباشرة أو افتح رابط TON Connect الخارجي.</p>
+          <div class="field" style="text-align:right; margin-top:10px;">
+            <label for="walletInput">عنوان محفظة TON</label>
+            <input id="walletInput" type="text" dir="ltr" placeholder="UQ... أو EQ..." />
           </div>
-          <div class="field" style="text-align:right; margin-top:8px;">
-            <label for="manualWalletInput">عنوان محفظة TON (حفظ يدوي سريع)</label>
-            <input id="manualWalletInput" type="text" dir="ltr" placeholder="UQ... أو EQ..." />
-          </div>
-          <button class="btn btn-secondary" id="saveManualWalletBtn" style="margin-top:0;">حفظ عنوان المحفظة</button>
-          <button class="btn" id="depositTonBtn" style="margin-top:8px;">شحن 0.10 TON عبر المحفظة</button>
+          <button class="btn" id="saveWalletBtn">ربط وحفظ المحفظة</button>
+          <button class="btn btn-ghost" id="openTonLinkBtn">فتح ربط TON Connect</button>
+          <button class="btn btn-ok" id="claimTopupBtn">إضافة شحن تجريبي 0.10 TON</button>
           <div class="wallet-addr" id="walletAddr"></div>
-          <div class="status-note" id="walletMsg"></div>
+          <div class="msg ok" id="walletMsg"></div>
         </div>
       </div>
     </section>
 
     <!-- 2. ألعاب متنوعة -->
     <section id="page-games" class="page active">
-      <div class="game-switcher">
-        <button class="switch-btn active" data-game="wheel">🎡 دوران الحظ</button>
-        <button class="switch-btn" data-game="mines">💣 5×5 قنابل</button>
-        <button class="switch-btn" data-game="dice">🎲 رقم الحظ</button>
+      <div class="game-tabs">
+        <button class="game-tab active" data-game="wheel">🎡 دوران الحظ</button>
+        <button class="game-tab" data-game="mines">💣 5×5 قنابل</button>
+        <button class="game-tab" data-game="dice">🎲 رقم الحظ</button>
       </div>
 
-      <div class="bet-panel">
-        <div class="bet-row">
-          <span style="font-size:12px; font-weight:800; color:#334155;">مبلغ الدفع (أقل شي 0.10):</span>
-          <input id="betInput" type="number" step="0.10" min="0.10" value="0.10" />
+      <div class="stake-box">
+        <div class="stake-top">
+          <span style="font-size:12px; font-weight:800;">الدفع (أقل شي 0.10):</span>
+          <input id="stakeInput" type="number" step="0.10" min="0.10" value="0.10" />
         </div>
-        <div class="bets">
-          <button class="bet-chip active" data-bet="0.10">0.10</button>
-          <button class="bet-chip" data-bet="0.50">0.50</button>
-          <button class="bet-chip" data-bet="1.00">1.00</button>
-          <button class="bet-chip" data-bet="5.00">5.00</button>
+        <div class="stake-presets">
+          <button class="preset active" data-val="0.10">0.10</button>
+          <button class="preset" data-val="0.50">0.50</button>
+          <button class="preset" data-val="1.00">1.00</button>
+          <button class="preset" data-val="5.00">5.00</button>
         </div>
       </div>
 
-      <!-- دوران الحظ -->
-      <div id="game-wheel" class="card game-panel active">
-        <div class="card-header">
+      <div id="game-wheel" class="card game-box active">
+        <div class="card-head">
           <div class="card-title">دوران الحظ</div>
-          <span class="pill">فوز ×2 / خسارة</span>
+          <span class="tag">فوز ×2 / خسارة</span>
         </div>
         <div class="wheel-wrap">
           <div class="pointer"></div>
-          <canvas id="wheel" width="240" height="240"></canvas>
+          <canvas id="wheel" width="220" height="220"></canvas>
         </div>
         <button class="btn" id="spinBtn">تدوير العجلة</button>
-        <div class="result" id="wheelResult"></div>
+        <div class="msg" id="wheelMsg"></div>
       </div>
 
-      <!-- 5×5 قنابل -->
-      <div id="game-mines" class="card game-panel">
-        <div class="card-header">
-          <div class="card-title">مربعات القنابل (5×5)</div>
-          <span class="pill">5 قنابل</span>
+      <div id="game-mines" class="card game-box">
+        <div class="card-head">
+          <div class="card-title">قنابل 5×5</div>
+          <span class="tag">5 قنابل</span>
         </div>
-        <div class="mines-info">
+        <div class="mines-bar">
           <span>القنابل: 💣 5</span>
-          <span>الربح الحالي: <strong id="mineProfit">0.00</strong></span>
+          <span>الربح: <strong id="mineProfit">0.00</strong></span>
         </div>
         <div class="mines-grid" id="minesGrid"></div>
-        <button class="btn" id="mineStartBtn">ابدأ جولة (أقل شي 0.10)</button>
-        <button class="btn btn-win" id="mineCashBtn" style="display:none; margin-top:8px;">سحب الربح</button>
-        <div class="result" id="minesResult"></div>
+        <button class="btn" id="mineStartBtn">بدء الجولة</button>
+        <button class="btn btn-ok" id="mineCashBtn" style="display:none;">سحب الربح</button>
+        <div class="msg" id="minesMsg"></div>
       </div>
 
-      <!-- رقم الحظ -->
-      <div id="game-dice" class="card game-panel">
-        <div class="card-header">
+      <div id="game-dice" class="card game-box">
+        <div class="card-head">
           <div class="card-title">رقم الحظ (1 - 100)</div>
-          <span class="pill">فوز ×2 / خسارة</span>
+          <span class="tag">فوز ×2 / خسارة</span>
         </div>
-        <div class="dice-box" id="diceNumber">?</div>
-        <div class="dice-actions">
-          <button class="btn" id="diceLowBtn">أصغر من 50</button>
-          <button class="btn" id="diceHighBtn">أكبر من 50</button>
+        <div class="dice-num" id="diceNum">?</div>
+        <div class="dice-btns">
+          <button class="btn" id="diceLow">أصغر من 50</button>
+          <button class="btn" id="diceHigh">أكبر من 50</button>
         </div>
-        <div class="result" id="diceResult"></div>
+        <div class="msg" id="diceMsg"></div>
       </div>
     </section>
 
     <!-- 3. إعدادات -->
     <section id="page-settings" class="page">
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
           <div class="card-title">الإعدادات والأمان</div>
-          <span class="pill">حماية الحساب</span>
+          <span class="tag">محفوظ</span>
         </div>
-
         <div class="row">
           <span>تأكيد قبل الرهان الأكبر من 1.00</span>
           <input type="checkbox" id="secConfirm" checked />
         </div>
-
         <div class="row">
           <span>إخفاء جزء من عنوان المحفظة</span>
-          <input type="checkbox" id="secMaskWallet" checked />
+          <input type="checkbox" id="secMask" checked />
         </div>
-
-        <div class="row">
-          <span>المؤثرات الصوتية</span>
-          <input type="checkbox" id="secSound" checked />
+        <div class="field" style="margin-top:10px;">
+          <label for="secPin">رمز أمان (PIN)</label>
+          <input id="secPin" type="password" maxlength="8" placeholder="1234" />
         </div>
-
-        <div class="field" style="margin-top: 10px;">
-          <label for="secPin">رمز أمان سريع (PIN)</label>
-          <input id="secPin" type="password" maxlength="8" placeholder="مثال: 1234" />
-        </div>
-
         <button class="btn" id="saveSettingsBtn">حفظ الإعدادات</button>
-        <div class="status-note" id="settingsMsg"></div>
-        <button class="btn btn-danger" id="logoutBtn">تسجيل الخروج</button>
+        <div class="msg ok" id="settingsMsg"></div>
+        <button class="btn btn-bad" id="logoutBtn">تسجيل الخروج</button>
       </div>
     </section>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn" data-page="profile">
-      <span class="ico">👤</span>
-      <span>ملف شخصي</span>
-    </button>
-    <button class="nav-btn active" data-page="games">
-      <span class="ico">🎮</span>
-      <span>ألعاب متنوعة</span>
-    </button>
-    <button class="nav-btn" data-page="settings">
-      <span class="ico">🛡️</span>
-      <span>إعدادات</span>
-    </button>
+  <nav class="nav">
+    <button class="nav-btn" data-page="profile"><span>👤</span><span>ملف شخصي</span></button>
+    <button class="nav-btn active" data-page="games"><span>🎮</span><span>ألعاب متنوعة</span></button>
+    <button class="nav-btn" data-page="settings"><span>🛡️</span><span>إعدادات</span></button>
   </nav>
 
   <script>
     (function () {
+      const MIN_STAKE = 0.10;
+      const START_BALANCE = 0.10;
       const ACCOUNTS_KEY = 'ton_protection_accounts_v1';
       const ACTIVE_EMAIL = localStorage.getItem('active_email') || 'guest@protection';
-      const USER_DATA_KEY = `ton_user_data_${ACTIVE_EMAIL}`;
-      const MIN_BET = 0.10;
-      const ENTRY_BONUS = 0.10; // رصيد ثابت 0.10 لكل من يدخل لأول مرة
-      const SITE_WALLET = 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ'; // غيّره لمحفظتك الحقيقية
+      const DATA_KEY = 'ton_user_data_' + ACTIVE_EMAIL;
 
-      function round2(n) {
-        return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
-      }
+      const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
-      function loadUserData() {
+      function loadState() {
         const fallbackName = localStorage.getItem('username') || 'لاعب';
         try {
-          const parsed = JSON.parse(localStorage.getItem(USER_DATA_KEY) || '{}');
-          const firstEntryBonusGiven = Boolean(parsed.entryBonusGiven);
-          const initialBalance = firstEntryBonusGiven
-            ? (typeof parsed.balance === 'number' ? round2(parsed.balance) : 0)
-            : ENTRY_BONUS;
-
+          const s = JSON.parse(localStorage.getItem(DATA_KEY) || '{}');
+          const hasBonus = Boolean(s.bonusGranted);
           return {
-            name: parsed.name || fallbackName,
-            bio: parsed.bio || '',
-            balance: initialBalance,
-            entryBonusGiven: true,
-            wallet: parsed.wallet || '',
+            name: s.name || fallbackName,
+            bio: s.bio || '',
+            balance: hasBonus ? (typeof s.balance === 'number' ? r2(s.balance) : 0) : START_BALANCE,
+            bonusGranted: true,
+            wallet: s.wallet || '',
             settings: {
-              confirm: parsed.settings?.confirm ?? true,
-              maskWallet: parsed.settings?.maskWallet ?? true,
-              sound: parsed.settings?.sound ?? true,
-              pin: parsed.settings?.pin || ''
+              confirm: s.settings?.confirm ?? true,
+              mask: s.settings?.mask ?? true,
+              pin: s.settings?.pin || ''
             }
           };
         } catch {
-          return {
-            name: fallbackName,
-            bio: '',
-            balance: ENTRY_BONUS,
-            entryBonusGiven: true,
-            wallet: '',
-            settings: { confirm: true, maskWallet: true, sound: true, pin: '' }
-          };
+          return { name: fallbackName, bio: '', balance: START_BALANCE, bonusGranted: true, wallet: '', settings: { confirm: true, mask: true, pin: '' } };
         }
       }
 
-      let userData = loadUserData();
-      let bet = MIN_BET;
+      let state = loadState();
+      let stake = MIN_STAKE;
 
-      function saveUserData() {
-        userData.balance = round2(userData.balance);
-        localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
-        localStorage.setItem('username', userData.name);
-
+      function saveState() {
+        state.balance = r2(state.balance);
+        localStorage.setItem(DATA_KEY, JSON.stringify(state));
+        localStorage.setItem('username', state.name);
         try {
-          const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
-          const idx = accounts.findIndex(a => a.email === ACTIVE_EMAIL);
-          if (idx !== -1) {
-            accounts[idx].username = userData.name;
-            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-          }
+          const accs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
+          const i = accs.findIndex(a => a.email === ACTIVE_EMAIL);
+          if (i !== -1) { accs[i].username = state.name; localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); }
         } catch {}
       }
+      saveState();
 
-      saveUserData();
-
-      function syncHeader() {
-        document.getElementById('topUser').textContent = userData.name;
-        document.getElementById('topBalance').textContent = userData.balance.toFixed(2);
+      function syncTop() {
+        document.getElementById('topUser').textContent = state.name;
+        document.getElementById('topBalance').textContent = state.balance.toFixed(2);
       }
+
+      function renderWallet() {
+        const badge = document.getElementById('walletBadge');
+        const addr = document.getElementById('walletAddr');
+        if (!state.wallet) { badge.textContent = 'غير مرتبط'; addr.textContent = ''; return; }
+        badge.textContent = 'مرتبط';
+        addr.textContent = state.settings.mask && state.wallet.length > 12
+          ? state.wallet.slice(0, 6) + '...' + state.wallet.slice(-6)
+          : state.wallet;
+      }
+
+      // تهيئة الواجهة
+      document.getElementById('profileName').value = state.name;
+      document.getElementById('profileBio').value = state.bio;
+      document.getElementById('walletInput').value = state.wallet;
+      document.getElementById('secConfirm').checked = state.settings.confirm;
+      document.getElementById('secMask').checked = state.settings.mask;
+      document.getElementById('secPin').value = state.settings.pin;
+      syncTop();
+      renderWallet();
 
       // التنقل السفلي
-      function openPage(page) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-        const target = document.getElementById(`page-${page}`);
-        if (target) target.classList.add('active');
-        syncHeader();
-      }
-
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => openPage(btn.dataset.page));
-      });
-
-      // التبديل بين الألعاب
-      document.querySelectorAll('.switch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const game = btn.dataset.game;
-          document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
-          document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active'));
-          document.getElementById(`game-${game}`).classList.add('active');
-          btn.classList.add('active');
+          const p = btn.dataset.page;
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.page').forEach(sec => sec.classList.toggle('active', sec.id === 'page-' + p));
+          syncTop();
         });
       });
 
-      // تهيئة الحقول
-      d
+      // التبديل بين الألعاب
+      document.querySelectorAll('.game-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = btn.dataset.game;
+          document.querySelectorAll('.game-tab').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.game-box').forEach(box => box.classList.toggle('active', box.id === 'game-' + g));
+        });
+      });
+
+      // حفظ الملف الشخصي
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const name = document.getElementById('profileName').value.trim();
+        if (!name) return;
+        state.name = name;
+        state.bio = document.getElementById('profileBio').value.trim();
+        saveState();
+        syncTop();
+        document.getElementById('profileMsg').textContent = 'تم حفظ التعديلات دائماً.';
+      });
+
+      // ربط المحفظة
+      document.getElementById('saveWalletBtn').addEventListener('click', () => {
+        state.wallet = document.getElementById('walletInput').value.trim();
+        saveState();
+        renderWallet();
+        document.getElementById('walletMsg').textContent = state.wallet ? 'تم ربط المحفظة وحفظها.' : 'تم إلغاء الربط.';
+      });
+
+      document.getElementById('openTonLinkBtn').addEventListener('click', () => {
+        const url = 'https://app.tonkeeper.com/';
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('claimTopupBtn').addEventListener('click', () => {
+        state.balance = r2(state.balance + 0.10);
+        saveState();
+        syncTop();
+        document.getElementById('walletMsg').textContent = 'تمت إضافة 0.10 TON إلى رصيدك.';
+      });
+
+      // الإعدادات
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.settings = {
+          confirm: document.getElementById('secConfirm').checked,
+          mask: document.getElementById('secMask').checked,
+          pin: document.getElementById('secPin').value.trim()
+        };
+        saveState();
+        renderWallet();
+        document.getElementById('settingsMsg').textContent = 'تم حفظ الإعدادات.';
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('active_email');
+        window.location.href = 'index.html';
+      });
+
+      // مبلغ الدفع
+      const stakeInput = document.getElementById('stakeInput');
+      function setStake(val) {
+        stake = r2(val);
+        stakeInput.value = stake.toFixed(2);
+        document.querySelectorAll('.pre
