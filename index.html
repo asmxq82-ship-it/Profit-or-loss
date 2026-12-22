@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول - TON Wheel</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --danger: #dc2626;
+      --ok: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-badge {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: #e0f2fe;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      font-size: 21px;
+      margin-bottom: 4px;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .saved-box {
+      margin-bottom: 16px;
+    }
+
+    .saved-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .account-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .account-item:hover {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+
+    .account-meta strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .account-meta span {
+      font-size: 12px;
+      color: var(--muted);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .del-btn {
+      border: none;
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    .msg.error { color: var(--danger); }
+    .msg.ok { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <main class="auth-card">
+    <div class="brand">
+      <div class="brand-badge">TON</div>
+      <h1>بوابة الحسابات</h1>
+      <p>أنشئ حسابك أولاً ثم ادخل إلى الألعاب وربط المحفظة</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-register" onclick="switchTab('register')">إنشاء حساب</button>
+      <button class="tab-btn" id="tab-login" onclick="switchTab('login')">تسجيل الدخول</button>
+    </div>
+
+    <!-- إنشاء حساب -->
+    <section id="panel-register" class="panel active">
+      <form onsubmit="handleRegister(event)">
+        <div class="field">
+          <label for="regName">اسم المستخدم</label>
+          <input id="regName" type="text" required placeholder="مثال: علي محمد" />
+        </div>
+        <div class="field">
+          <label for="regEmail">البريد الإلكتروني</label>
+          <input id="regEmail" type="text" dir="ltr" required placeholder="name@protection" />
+          <div class="hint">يجب أن ينتهي البريد بـ @protection (الحد الأقصى 3 حسابات محفوظة)</div>
+        </div>
+        <div class="field">
+          <label for="regPass">كلمة المرور</label>
+          <input id="regPass" type="password" required minlength="4" placeholder="••••••••" />
+        </div>
+        <button class="btn" type="submit">إنشاء الحساب وحفظه</button>
+      </form>
+      <div class="msg" id="regMsg"></div>
+    </section>
+
+    <!-- تسجيل الدخول -->
+    <section id="panel-login" class="panel">
+      <div class="saved-box">
+        <div class="saved-title">
+          <span>الحسابات المحفوظة (محفظة الدخول)</span>
+          <span id="slotsCount">0 / 3</span>
+        </div>
+        <div id="savedAccountsList"></div>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input id="loginEmail" type="text" dir="ltr" required placeholder="name@protection" />
+        </div>
+        <div class="field">
+          <label for="loginPass">كلمة المرور</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" />
+        </div>
+        <button class="btn" type="submit">دخول إلى الألعاب</button>
+      </form>
+      <div class="msg" id="loginMsg"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'ton_protection_accounts_v1';
+    const MAX_ACCOUNTS = 3;
+    const EMAIL_SUFFIX = '@protection';
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.slice(0, MAX_ACCOUNTS) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAccounts(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, MAX_ACCOUNTS)));
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+      document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+      document.getElementById('regMsg').textContent = '';
+      document.getElementById('loginMsg').textContent = '';
+      if (tab === 'login') renderSavedAccounts();
+    }
+
+    function renderSavedAccounts() {
+      const accounts = loadAccounts();
+      const box = document.getElementById('savedAccountsList');
+      document.getElementById('slotsCount').textContent = `${accounts.length} / ${MAX_ACCOUNTS}`;
+
+      if (!accounts.length) {
+        box.innerHTML = '<div class="hint">لا توجد حسابات محفوظة بعد. أنشئ حساباً أولاً.</div>';
+        return;
+      }
+
+      box.innerHTML = '';
+      accounts.forEach((acc, idx) => {
+        const row = document.createElement('div');
+        row.className = 'account-item';
+        row.innerHTML = `
+          <div class="account-meta">
+            <strong>${escapeHtml(acc.username)}</strong>
+            <span>${escapeHtml(acc.email)}</span>
+          </div>
+          <button type="button" class="del-btn" onclick="deleteAccount(event, ${idx})">حذف</button>
+        `;
+        row.addEventListener('click', () => {
+          document.getElementById('loginEmail').value = acc.email;
+          document.getElementById('loginPass').value = acc.password;
+          document.getElementById('loginMsg').className = 'msg ok';
+          document.getElementById('loginMsg').textContent = 'تم تعبئة الحساب، اضغط دخول إلى الألعاب.';
+        });
+        box.appendChild(row);
+      });
+    }
+
+    function deleteAccount(e, index) {
+      e.stopPropagation();
+      const accounts = loadAccounts();
+      accounts.splice(index, 1);
+      saveAccounts(accounts);
+      renderSavedAccounts();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPass').value;
+      const msg = document.getElementById('regMsg');
+
+      if (!email.endsWith(EMAIL_SUFFIX) || email.length <= EMAIL_SUFFIX.length) {
+        msg.className = 'msg error';
+        msg.textContent = 'البريد يجب أن ينتهي بـ @protection ويكون مسبوقاً باسم.';
+        return;
+      }
+
+      const accounts = loadAccounts();
+      const existsIndex = accounts.findIndex(a => a.email === email);
+
+      if (existsIndex === -1 && accounts.length >= MAX_ACCOUNTS) {
+        msg.className = 'msg error';
+        msg.textContent = 'الحد الأقصى 3 حسابات فقط. احذف حساباً من صفحة الدخول أولاً.';
+        return;
+      }
+
+      const record = { username, email, password };
+      if (existsIndex !== -1) {
+        accounts[existsIndex] = record;
+      } else {
+        accounts.push(record);
+      }
+
+      saveAccounts(accounts);
+      msg.className = 'msg ok';
+      msg.textContent = 'تم إنشاء الحساب وحفظه. انتقل لتسجيل الدخول...';
+
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPass').value = password;
+      setTimeout(() => switchTab('login'), 500);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPass').value;
+      const msg = document.getElementById('loginMsg');
+
+      const accounts = loadAccounts();
+      const found = accounts.find(a => a.email === email && a.password === password);
+
+      if (!found) {
+        msg.className = 'msg error';
+        msg.textContent = 'بيانات الدخول غير صحيحة أو الحساب غير محفوظ.';
+        return;
+      }
+
+      localStorage.setItem('username', found.username);
+      localStorage.setItem('active_email', found.email);
+      msg.className = 'msg ok';
+      msg.textContent = 'تم تسجيل الدخول بنجاح...';
+      window.location.href = 'games.html';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // إذا كان هناك حساب محفوظ مسبقاً، افتح تبويب الدخول مباشرة
+    if (loadAccounts().length > 0) {
+      switchTab('login');
+    }
+  </script>
+</body>
+</html>
