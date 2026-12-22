@@ -3,715 +3,334 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تطبيق الألعاب وربط TON</title>
+  <title>Dragon — لوحة التحكم</title>
   <style>
-    /* المتغيرات والألوان الأساسية */
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --line: #cbd5e1;
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --primary-soft: #e0f2fe;
-      --win: #15803d;
-      --win-soft: #dcfce7;
-      --lose: #b91c1c;
-      --lose-soft: #fee2e2;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
+      --bg: #f4f7fb; --card: #fff; --alt: #f8fafc; --ink: #0f172a; --muted: #64748b;
+      --line: #e2e8f0; --blue: #0284c7; --blue-2: #0369a1; --blue-soft: #e0f2fe;
+      --ok: #15803d; --ok-soft: #dcfce7; --bad: #b91c1c; --bad-soft: #fee2e2;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 84px; }
+    .shell { max-width: 760px; margin: 0 auto; padding: 14px; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Tahoma, "Segoe UI", sans-serif;
+    .topbar {
+      position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border: 1px solid var(--line);
+      border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;
     }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+    .mark { width: 30px; height: 30px; border-radius: 10px; background: var(--blue); color: #fff; display: grid; place-items: center; }
+    .bal { background: var(--blue-soft); color: var(--blue-2); border: 1px solid #bae6fd; border-radius: 12px; padding: 6px 11px; font-size: 12.5px; font-weight: 800; display: inline-flex; gap: 6px; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 14px;
-    }
+    .toast { display: none; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+    .toast.show { display: block; }
+    .toast.ok { background: var(--ok-soft); color: var(--ok); }
+    .toast.err { background: var(--bad-soft); color: var(--bad); }
 
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .page { display: none; }
+    .page.active { display: block; animation: fade .16s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* [1] الشريط العلوي ومربع الرصيد الثابت بكل الصفحات */
-    .header {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .title { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .mono { font-family: ui-monospace, monospace; direction: ltr; font-size: 12px; }
+    .hidden { display: none; }
 
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex: 1 1 360px;
-    }
+    .hero { display: flex; align-items: center; gap: 14px; }
+    .avatar { width: 62px; height: 62px; border-radius: 18px; color: #fff; font-size: 24px; font-weight: 800; display: grid; place-items: center; }
+    .av-dragon_blue { background: linear-gradient(135deg,#0284c7,#0369a1); }
+    .av-dragon_slate { background: linear-gradient(135deg,#475569,#1e293b); }
+    .av-dragon_cyan { background: linear-gradient(135deg,#06b6d4,#0284c7); }
+    .av-dragon_indigo { background: linear-gradient(135deg,#4f46e5,#0284c7); }
 
-    .tab-btn {
-      border: 1px solid var(--line);
-      background: #f8fafc;
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .picker { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+    .pick { border: 1px solid var(--line); background: var(--alt); border-radius: 10px; padding: 8px; font-weight: 700; cursor: pointer; }
+    .pick.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-2); }
 
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .field input, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 14px; outline: none; }
+    .field input:focus, .field textarea:focus { border-color: var(--blue); }
 
-    .balance-box {
-      background: var(--primary-soft);
-      border: 1px solid #7dd3fc;
-      color: var(--primary-dark);
-      border-radius: 12px;
-      padding: 8px 12px;
-      min-width: 175px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .btn { border: none; border-radius: 11px; padding: 10px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .primary { background: var(--blue); color: #fff; width: 100%; }
+    .ok-btn { background: var(--ok); color: #fff; flex: 1; }
+    .ghost { background: var(--alt); color: var(--ink); border: 1px solid var(--line); }
+    .outline { background: #fff; color: var(--blue-2); border: 1px solid #bae6fd; flex: 1; }
+    .danger { background: var(--bad-soft); color: var(--bad); width: 100%; }
 
-    .balance-label {
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .stake-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .stake-ctrls { display: flex; gap: 6px; align-items: center; }
+    .stake-ctrls input { width: 90px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; direction: ltr; font-weight: 700; }
+    .chip { border: 1px solid var(--line); background: var(--alt); border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-2); }
 
-    .balance-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+    .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .tile:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .ico { font-size: 24px; }
 
-    .balance-input {
-      width: 96px;
-      padding: 5px 8px;
-      border: 1px solid #38bdf8;
-      border-radius: 8px;
-      background: #ffffff;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 700;
-      direction: ltr;
-      text-align: center;
-    }
+    .ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .wheel-wrap { position: relative; width: 230px; height: 230px; margin: 0 auto 14px; }
+    .pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 20px solid var(--ink); }
+    #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; }
 
-    .btn-mini {
-      border: none;
-      background: var(--primary-dark);
-      color: #ffffff;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .mmeta { display: flex; justify-content: space-between; font-size: 12.5px; background: var(--alt); border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; margin-bottom: 12px; }
+    .mboard { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; max-width: 320px; margin: 0 auto 12px; }
+    .mtile { aspect-ratio: 1/1; border: 1px solid var(--line); border-radius: 10px; background: var(--alt); font-size: 18px; font-weight: 800; cursor: pointer; }
+    .mtile.safe { background: var(--ok-soft); border-color: var(--ok); }
+    .mtile.bomb { background: var(--bad-soft); border-color: var(--bad); }
 
-    .alert-bar {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
+    .row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .out { margin-top: 12px; min-height: 24px; font-size: 13.5px; font-weight: 800; text-align: center; }
+    .out.win { color: var(--ok); }
+    .out.lose { color: var(--bad); }
 
-    .alert-bar.warn {
-      display: block;
-      background: var(--warn-soft);
-      color: var(--warn);
-      border: 1px solid #f59e0b;
-    }
+    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px; font-size: 12.5px; }
+    .info { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+    .info:last-child { border-bottom: none; }
 
-    .alert-bar.ok {
-      display: block;
-      background: var(--win-soft);
-      color: var(--win);
-      border: 1px solid #22c55e;
-    }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; padding: 8px 12px; }
+    .nav-btn { border: 1px solid var(--line); background: var(--alt); border-radius: 11px; padding: 10px 6px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .nav-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-    .alert-bar.bad {
-      display: block;
-      background: var(--lose-soft);
-      color: var(--lose);
-      border: 1px solid #ef4444;
-    }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
+    .modal.hidden { display: none; }
+    .modal-card { background: var(--card); border-radius: 16px; padding: 18px; max-width: 380px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
 
-    /* أقسام الصفحات */
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-
-    .card h2 {
-      font-size: 18px;
-      margin-bottom: 10px;
-    }
-
-    .card p.hint {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-      line-height: 1.6;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .field input,
-    .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-size: 14px;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    .field textarea {
-      min-height: 96px;
-      resize: vertical;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .btn-danger {
-      background: var(--lose);
-      color: #ffffff;
-    }
-
-    /* عدّاد النتائج */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat-box {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      background: #f8fafc;
-    }
-
-    .stat-box strong {
-      display: block;
-      font-size: 22px;
-      margin-top: 4px;
-    }
-
-    .stat-win strong { color: var(--win); }
-    .stat-lose strong { color: var(--lose); }
-
-    /* عجلة الحظ */
-    .wheel-display {
-      background: #f8fafc;
-      border: 2px dashed #94a3b8;
-      border-radius: 14px;
-      padding: 18px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    /* لعبة المربعات والقنابل 4x4 */
-    .mines-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      max-width: 340px;
-      margin: 12px auto;
-    }
-
-    .mine-cell {
-      aspect-ratio: 1 / 1;
-      border: 1px solid #94a3b8;
-      border-radius: 12px;
-      background: #e2e8f0;
-      font-size: 22px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mine-cell.safe {
-      background: var(--win-soft);
-      border-color: var(--win);
-    }
-
-    .mine-cell.bomb {
-      background: var(--lose-soft);
-      border-color: var(--lose);
-    }
-
-    .result-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      text-align: center;
-      min-height: 40px;
-    }
-
-    .result-banner.win {
-      background: var(--win-soft);
-      color: var(--win);
-    }
-
-    .result-banner.lose {
-      background: var(--lose-soft);
-      color: var(--lose);
-    }
-
-    /* محفظة TON والمحول */
-    .wallet-status {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      font-size: 13px;
-      direction: ltr;
-      text-align: left;
-      word-break: break-all;
-    }
-
-    .convert-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .convert-row input {
-      width: 140px;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      direction: ltr;
-      font-weight: 700;
-    }
-
-    @media (max-width: 520px) {
-      .balance-box {
-        width: 100%;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
-    }
+    @media (max-width: 560px) { .grid { grid-template-columns: repeat(2,1fr); } .picker { grid-template-columns: repeat(2,1fr); } }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- [1] الشريط العلوي الثابت مع مربع الرصيد -->
-    <header class="header">
-      <nav class="nav-tabs" aria-label="التنقل الرئيسي">
-        <button type="button" class="tab-btn" data-tab="profile">الملف الشخصي</button>
-        <button type="button" class="tab-btn active" data-tab="games">الألعاب</button>
-        <button type="button" class="tab-btn" data-tab="settings">الإعدادات</button>
-      </nav>
-
-      <div class="balance-box">
-        <span class="balance-label">الرصيد</span>
-        <div class="balance-row">
-          <input
-            type="text"
-            id="balanceInput"
-            class="balance-input"
-            inputmode="decimal"
-            aria-label="الرصيد"
-          />
-          <button type="button" class="btn-mini" id="saveBalanceBtn">تحديث</button>
-        </div>
-      </div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="mark">D</span><span>Dragon</span></div>
+      <div class="bal"><span>الرصيد</span><strong id="bal">0.10</strong></div>
     </header>
 
-    <!-- شريط التنبيهات العامة -->
-    <div id="alertBar" class="alert-bar" role="status"></div>
+    <div id="toast" class="toast" role="status"></div>
 
-    <!-- [2] صفحة الملف الشخصي -->
-    <section id="page-profile" class="page">
-      <div class="card">
-        <h2>الملف الشخصي</h2>
-        <p class="hint">يتم حفظ الاسم والنبذة تلقائياً في المتصفح (localStorage).</p>
-
+    <!-- 1. الملف الشخصي -->
+    <main id="tab-profile" class="page">
+      <section class="card hero">
+        <div id="avatar" class="avatar av-dragon_blue">D</div>
+        <div>
+          <h1 id="pName">...</h1>
+          <p id="pAddr" class="mono"></p>
+          <span id="pDate" class="muted"></span>
+        </div>
+      </section>
+      <section class="card">
+        <h2 class="title">تعديل الملف الشخصي</h2>
+        <div class="field"><label for="inName">اسم المستخدم</label><input id="inName" maxlength="32" /></div>
+        <div class="field"><label for="inBio">نبذة تعريفية</label><textarea id="inBio" maxlength="240"></textarea></div>
         <div class="field">
-          <label for="profileName">الاسم</label>
-          <input type="text" id="profileName" placeholder="اكتب اسمك" />
-        </div>
-
-        <div class="field">
-          <label for="profileBio">نبذة</label>
-          <textarea id="profileBio" placeholder="اكتب نبذة قصيرة عنك..."></textarea>
-        </div>
-
-        <button type="button" class="btn" id="saveProfileBtn">حفظ</button>
-      </div>
-
-      <div class="card">
-        <h2>ربط محفظة TON</h2>
-        <p class="hint">
-          أدخل عنوان محفظة TON الحقيقي (يبدأ بـ UQ أو EQ أو 0:) لحفظه وربطه بحسابك.
-        </p>
-
-        <div class="field">
-          <label for="tonWalletInput">عنوان محفظة TON</label>
-          <input type="text" id="tonWalletInput" dir="ltr" placeholder="UQ..." />
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn" id="connectTonBtn">ربط المحفظة</button>
-          <button type="button" class="btn btn-secondary" id="disconnectTonBtn">فصل الربط</button>
-        </div>
-
-        <div class="wallet-status" id="tonWalletStatus">الحالة: غير مرتبطة</div>
-      </div>
-
-      <div class="card">
-        <h2>تحويل العملات (1 عملة = 1 TON)</h2>
-        <p class="hint">
-          تحويل داخلي محلي للتجربة؛ التحويل الحقيقي على شبكة TON يحتاج خادماً ومكتبة TON الرسمية.
-        </p>
-
-        <div class="convert-row">
-          <input type="text" id="convertAmount" inputmode="decimal" value="0.10" aria-label="عدد العملات" />
-          <button type="button" class="btn" id="coinsToTonBtn">عملات ← TON</button>
-          <button type="button" class="btn btn-secondary" id="tonToCoinsBtn">TON ← عملات</button>
-        </div>
-        <div class="wallet-status" id="tonBalanceInfo">رصيد TON المحفوظ: 0.00 TON</div>
-      </div>
-    </section>
-
-    <!-- [3] صفحة الألعاب -->
-    <section id="page-games" class="page active">
-      <div class="card">
-        <h2>عدّاد النتائج</h2>
-        <div class="stats">
-          <div class="stat-box stat-win">
-            <span>عدد مرات الفوز</span>
-            <strong id="winsCount">0</strong>
-          </div>
-          <div class="stat-box stat-lose">
-            <span>عدد مرات الخسارة</span>
-            <strong id="lossesCount">0</strong>
+          <label>الصورة الشخصية</label>
+          <div class="picker" id="avPicker">
+            <button type="button" class="pick" data-av="dragon_blue">أزرق</button>
+            <button type="button" class="pick" data-av="dragon_slate">رمادي</button>
+            <button type="button" class="pick" data-av="dragon_cyan">سماوي</button>
+            <button type="button" class="pick" data-av="dragon_indigo">نيلي</button>
           </div>
         </div>
-      </div>
+        <button type="button" class="btn primary" id="saveProfile">حفظ التعديلات</button>
+      </section>
+    </main>
 
-      <!-- لعبة (أ): عجلة الحظ -->
-      <div class="card">
-        <h2>عجلة الحظ</h2>
-        <p class="hint">اضغط «لف العجلة» للحصول على جائزة عشوائية تضاف إلى رصيدك.</p>
-        <div class="wheel-display" id="wheelDisplay">جاهزة للدوران</div>
-        <button type="button" class="btn" id="spinWheelBtn">لف العجلة</button>
-      </div>
-
-      <!-- لعبة (ب): المربعات والقنابل 4×4 -->
-      <div class="card">
-        <h2>المربعات والقنابل</h2>
-        <p class="hint">
-          شبكة 4×4 تحتوي على 5 قنابل مخفية 💣 والباقي ألماس 💎. اكشف كل المربعات الآمنة لتفوز.
-        </p>
-        <div class="mines-grid" id="minesGrid"></div>
-        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary" id="restartMinesBtn">العب مرة ثانية</button>
+    <!-- 2. الألعاب -->
+    <main id="tab-games" class="page active">
+      <section class="card stake-bar">
+        <label for="stake">قيمة المشاركة (الحد الأدنى 0.10)</label>
+        <div class="stake-ctrls">
+          <input id="stake" type="number" step="0.10" min="0.10" value="0.10" />
+          <button type="button" class="chip active" data-v="0.10">0.10</button>
+          <button type="button" class="chip" data-v="0.50">0.50</button>
+          <button type="button" class="chip" data-v="1.00">1.00</button>
         </div>
-        <div class="result-banner" id="minesResult">اختر مربعاً لبدء الجولة</div>
-      </div>
-    </section>
+      </section>
 
-    <!-- [4] صفحة الإعدادات -->
-    <section id="page-settings" class="page">
-      <div class="card">
-        <h2>الأمان</h2>
-        <p class="hint">
-          • بياناتك محفوظة محلياً في متصفحك فقط (localStorage).<br />
-          • الحد الأدنى للرصيد المسموح هو 0.10.<br />
-          • لا تشارك عبارة الاسترداد (Seed Phrase) الخاصة بمحفظة TON مع أي موقع.
-        </p>
-      </div>
+      <section id="gamesMenu" class="grid">
+        <button type="button" class="tile" data-g="wheel"><span class="ico">🎡</span><strong>عجلة الحظ</strong><small>Lucky Wheel</small></button>
+        <button type="button" class="tile" data-g="mines"><span class="ico">💎</span><strong>Mines</strong><small>5 قنابل</small></button>
+        <button type="button" class="tile" data-g="mystery_box"><span class="ico">📦</span><strong>Mystery Box</strong><small>صندوق</small></button>
+        <button type="button" class="tile" data-g="memory_cards"><span class="ico">🃏</span><strong>Memory Cards</strong><small>بطاقات</small></button>
+        <button type="button" class="tile" data-g="lucky_number"><span class="ico">🎯</span><strong>Lucky Number</strong><small>1-6</small></button>
+        <button type="button" class="tile" data-g="guess_number"><span class="ico">🔢</span><strong>تخمين الرقم</strong><small>أقل/أكبر 50</small></button>
+      </section>
 
-      <div class="card">
-        <h2>إدارة الجلسة</h2>
-        <p class="hint">
-          تسجيل الخروج يحذف كل بيانات localStorage ويعيدك إلى البداية برصيد جديد 0.10.
-        </p>
-        <button type="button" class="btn btn-danger" id="logoutBtn">تسجيل الخروج</button>
+      <section id="g-wheel" class="card gview hidden">
+        <div class="ghead"><button type="button" class="btn ghost back">← رجوع</button><h2>عجلة الحظ</h2></div>
+        <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheelCanvas" width="230" height="230"></canvas></div>
+        <button type="button" class="btn primary" id="spinBtn">بدء تدوير العجلة</button>
+        <div id="out-wheel" class="out"></div>
+      </section>
+
+      <section id="g-mines" class="card gview hidden">
+        <div class="ghead"><button type="button" class="btn ghost back">← رجوع</button><h2>Mines</h2></div>
+        <div class="mmeta">
+          <span>القنابل: <strong id="mBombs">5</strong></span>
+          <span>الآمنة: <strong id="mSafe">0</strong></span>
+          <span>العائد: <strong id="mPot">0.00</strong></span>
+        </div>
+        <div id="mBoard" class="mboard"></div>
+        <div class="row-btns">
+          <button type="button" class="btn primary" id="mStart">بدء جولة جديدة</button>
+          <button type="button" class="btn ok-btn" id="mCash" disabled>إنهاء وحفظ الفوز</button>
+        </div>
+        <div id="out-mines" class="out"></div>
+      </section>
+
+      <section id="g-mystery_box" class="card gview hidden">
+        <div class="ghead"><button type="button" class="btn ghost back">← رجوع</button><h2>Mystery Box</h2></div>
+        <div class="row-btns">
+          <button type="button" class="btn outline q" data-g="mystery_box" data-c="0">صندوق 1</button>
+          <button type="button" class="btn outline q" data-g="mystery_box" data-c="1">صندوق 2</button>
+          <button type="button" class="btn outline q" data-g="mystery_box" data-c="2">صندوق 3</button>
+        </div>
+        <div id="out-mystery_box" class="out"></div>
+      </section>
+
+      <section id="g-memory_cards" class="card gview hidden">
+        <div class="ghead"><button type="button" class="btn ghost back">← رجوع</button><h2>Memory Cards</h2></div>
+        <button type="button" class="btn primary q" data-g="memory_cards" data-c="play">كشف البطاقات</button>
+        <div id="out-memory_cards" class="out"></div>
+      </section>
+
+      <section id="g-lucky_number" class="card gview hidden">
+        <div class="ghead"><button type="button" class="btn ghost back">← رجوع</button><h2>Lucky Number</h2></div>
+        <div class="row-btns">
+          <button type="button" class="btn outline q" data-g="lucky_number" data-c="1">1</button>
+          <button type="button" class="btn outline q" data-g="lucky_number" data-c="2">2</button>
+          <button type="button" class="btn outline q" data-g="lucky_number" data-c="3">3</button>
+          <button type="button" class="btn outline q" data-g="lucky_number" data-c="4">4</button>
+          <button type="button" class="btn outline q" data-g="lucky_number" data-c="5">5</button>
+          <button type="button" class="btn outline q" data-g="lucky_number" data-c="6">6</button>
+        </div>
+        <div id="out-lucky_number" class="out"></div>
+      </section>
+
+      <section id="g-guess_number" class="card gview hidden">
+        <div class="ghead"><button type="button" class="btn ghost back">← رجوع</button><h2>تخمين الرقم</h2></div>
+        <div class="row-btns">
+          <button type="button" class="btn outline q" data-g="guess_number" data-c="low">أقل من 50</button>
+          <button type="button" class="btn outline q" data-g="guess_number" data-c="high">أكبر من 50</button>
+        </div>
+        <div id="out-guess_number" class="out"></div>
+      </section>
+
+      <section class="card"><h2 class="title">سجل الجولات</h2><ul id="history" class="list"></ul></section>
+    </main>
+
+    <!-- 3. الإعدادات -->
+    <main id="tab-settings" class="page">
+      <section class="card">
+        <h2 class="title">معلومات الحساب والأمان</h2>
+        <div class="info"><span>المستخدم</span><strong id="iUser"></strong></div>
+        <div class="info"><span>عنوان Dragon</span><strong id="iAddr" class="mono"></strong></div>
+        <div class="info"><span>النقاط</span><strong>افتراضية داخل الموقع فقط</strong></div>
+      </section>
+      <section class="card">
+        <h2 class="title">تغيير كلمة المرور</h2>
+        <div class="field"><label for="curPass">الحالية</label><input id="curPass" type="password" /></div>
+        <div class="field"><label for="newPass">الجديدة</label><input id="newPass" type="password" minlength="6" /></div>
+        <button type="button" class="btn primary" id="chgPass">تحديث كلمة المرور</button>
+      </section>
+      <section class="card">
+        <div class="ghead"><h2 class="title" style="margin:0">الجلسات</h2><button type="button" class="btn ghost" id="revOthers">إنهاء الأخرى</button></div>
+        <ul id="sessions" class="list"></ul>
+      </section>
+      <section class="card"><button type="button" class="btn danger" id="openLogout">تسجيل الخروج</button></section>
+    </main>
+  </div>
+
+  <nav class="nav">
+    <button type="button" class="nav-btn" data-tab="profile">الملف الشخصي</button>
+    <button type="button" class="nav-btn active" data-tab="games">الألعاب</button>
+    <button type="button" class="nav-btn" data-tab="settings">الإعدادات</button>
+  </nav>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>تأكيد تسجيل الخروج</h3>
+      <p class="muted">هل تريد إنهاء جلستك الحالية في موقع Dragon؟</p>
+      <div class="row-btns">
+        <button type="button" class="btn ghost" id="cancelLogout" style="flex:1">إلغاء</button>
+        <button type="button" class="btn danger" id="confirmLogout" style="flex:1">تأكيد الخروج</button>
       </div>
-    </section>
+    </div>
   </div>
 
   <script>
-    (function () {
-      // مفاتيح التخزين في localStorage
-      var KEYS = {
-        balance: 'app_balance_v1',
-        tonBalance: 'app_ton_balance_v1',
-        wallet: 'app_ton_wallet_v1',
-        name: 'app_profile_name_v1',
-        bio: 'app_profile_bio_v1',
-        wins: 'app_wins_v1',
-        losses: 'app_losses_v1'
+    (() => {
+      const segs = [
+        { label: "خسارة", color: "#dc2626" }, { label: "×1.5", color: "#0284c7" },
+        { label: "خسارة", color: "#475569" }, { label: "×2", color: "#16a34a" },
+        { label: "خسارة", color: "#dc2626" }, { label: "×3", color: "#0369a1" }
+      ];
+      let avKey = "dragon_blue", minesId = null, angle = 0, spinning = false;
+
+      const toast = (m, t = "ok") => {
+        const el = document.getElementById("toast");
+        el.textContent = m; el.className = `toast show ${t}`;
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 3000);
       };
 
-      var MIN_BALANCE = 0.10;
-      var TOTAL_CELLS = 16; // 4x4
-      var BOMB_COUNT = 5;
+      const api = async (url, method = "GET", body = null) => {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: body ? JSON.stringify(body) : null
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "تعذر إتمام الطلب.");
+        return data;
+      };
 
-      // تقريب الأرقام إلى منزلتين عشريتين لتفادي أخطاء الفاصلة العائمة
-      function round2(num) {
-        return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+      const setBal = (v) => { document.getElementById("bal").textContent = Number(v).toFixed(2); };
+      const stakeVal = () => {
+        const v = Math.round(parseFloat(document.getElementById("stake").value) * 100) / 100;
+        if (Number.isNaN(v) || v < 0.10) { toast("الحد الأدنى للمشاركة 0.10", "err"); return null; }
+        return v;
+      };
+
+      function paintAv(k, name) {
+        const el = document.getElementById("avatar");
+        el.className = `avatar av-${k}`; el.textContent = (name || "D")[0].toUpperCase();
+        document.querySelectorAll(".pick").forEach(b => b.classList.toggle("active", b.dataset.av === k));
       }
 
-      function showAlert(type, message) {
-        var bar = document.getElementById('alertBar');
-        bar.className = 'alert-bar ' + type;
-        bar.textContent = message;
+      function drawWheel() {
+        const c = document.getElementById("wheelCanvas"), ctx = c.getContext("2d"), r = c.width / 2, step = Math.PI * 2 / segs.length;
+        ctx.clearRect(0, 0, c.width, c.height);
+        segs.forEach((s, i) => {
+          const a0 = angle + i * step, a1 = a0 + step;
+          ctx.beginPath(); ctx.moveTo(r, r); ctx.arc(r, r, r, a0, a1); ctx.fillStyle = s.color; ctx.fill();
+          ctx.save(); ctx.translate(r, r); ctx.rotate(a0 + step / 2); ctx.fillStyle = "#fff"; ctx.font = "bold 13px Tahoma"; ctx.textAlign = "right"; ctx.fillText(s.label, r - 12, 4); ctx.restore();
+        });
       }
 
-      // قراءة الرصيد مع ضمان إعطاء 0.10 في أول زيارة
-      function getBalance() {
-        var raw = localStorage.getItem(KEYS.balance);
-        if (raw === null) {
-          localStorage.setItem(KEYS.balance, MIN_BALANCE.toFixed(2));
-          return MIN_BALANCE;
-        }
-        var parsed = parseFloat(raw);
-        if (isNaN(parsed) || parsed < MIN_BALANCE) {
-          return MIN_BALANCE;
-        }
-        return round2(parsed);
-      }
-
-      function setBalance(val, silent) {
-        var num = Number(val);
-        if (isNaN(num) || num < MIN_BALANCE) {
-          if (!silent) {
-            showAlert('warn', 'الحد الأدنى للرصيد هو 0.10. تم رفض القيمة.');
-          }
-          renderBalance();
-          return false;
-        }
-        var rounded = round2(num);
-        localStorage.setItem(KEYS.balance, rounded.toFixed(2));
-        renderBalance();
-        return true;
-      }
-
-      function getTonBalance() {
-        var n = parseFloat(localStorage.getItem(KEYS.tonBalance) || '0');
-        return isNaN(n) || n < 0 ? 0 : round2(n);
-      }
-
-      function setTonBalance(val) {
-        localStorage.setItem(KEYS.tonBalance, round2(Math.max(0, val)).toFixed(2));
-        renderWalletSection();
-      }
-
-      function getStats() {
-        return {
-          wins: parseInt(localStorage.getItem(KEYS.wins) || '0', 10) || 0,
-          losses: parseInt(localStorage.getItem(KEYS.losses) || '0', 10) || 0
-        };
-      }
-
-      function recordWin() {
-        var st = getStats();
-        st.wins += 1;
-        localStorage.setItem(KEYS.wins, String(st.wins));
-        renderStats();
-      }
-
-      function recordLoss() {
-        var st = getStats();
-        st.losses += 1;
-        localStorage.setItem(KEYS.losses, String(st.losses));
-        renderStats();
-      }
-
-      // تحديث واجهة الرصيد والنتائج والملف الشخصي
-      function renderBalance() {
-        document.getElementById('balanceInput').value = getBalance().toFixed(2);
-      }
-
-      function renderStats() {
-        var st = getStats();
-        document.getElementById('winsCount').textContent = String(st.wins);
-        document.getElementById('lossesCount').textContent = String(st.losses);
-      }
-
-      function renderProfile() {
-        document.getElementById('profileName').value = localStorage.getItem(KEYS.name) || '';
-        document.getElementById('profileBio').value = localStorage.getItem(KEYS.bio) || '';
-      }
-
-      function renderWalletSection() {
-        var wallet = localStorage.getItem(KEYS.wallet) || '';
-        document.getElementById('tonWalletInput').value = wallet;
-        document.getElementById('tonWalletStatus').textContent = wallet
-          ? 'الحالة: مرتبطة — ' + wallet
-          : 'الحالة: غير مرتبطة';
-        document.getElementById('tonBalanceInfo').textContent =
-          'رصيد TON المحفوظ: ' + getTonBalance().toFixed(2) + ' TON';
-      }
-
-      // التنقل بين الصفحات الثلاث بإظهار/إخفاء الأقسام فقط
-      function switchTab(tabName) {
-        var buttons = document.querySelectorAll('.tab-btn');
-        for (var i = 0; i < buttons.length; i++) {
-          buttons[i].classList.toggle('active', buttons[i].getAttribute('data-tab') === tabName);
-        }
-        var pages = document.querySelectorAll('.page');
-        for (var j = 0; j < pages.length; j++) {
-          pages[j].classList.toggle('active', pages[j].id === 'page-' + tabName);
+      function buildBoard(rev = [], bombs = null, enabled = false) {
+        const b = document.getElementById("mBoard"); b.innerHTML = "";
+        for (let i = 0; i < 25; i++) {
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = "mtile"; btn.dataset.i = i;
+          if (rev.includes(i)) { btn.classList.add("safe"); btn.textContent = "💎"; btn.disabled = true; }
+          else if (Array.isArray(bombs) && bombs.includes(i)) { btn.classList.add("bomb"); btn.textContent = "💣"; btn.disabled = true; }
+          else btn.disabled = !enabled;
+          b.appendChild(btn);
         }
       }
 
-      document.querySelector('.nav-tabs').addEventListener('click', function (e) {
-        var btn = e.target.closest('.tab-btn');
-        if (btn) switchTab(btn.getAttribute('data-tab'));
-      });
-
-      // التحقق من إدخال الرصيد في الهيدر
-      document.getElementById('balanceInput').addEventListener('input', function () {
-        this.value = this.value.replace(/[^0-9.]/g, '');
-      });
-
-      document.getElementById('saveBalanceBtn').addEventListener('click', function () {
-        var raw = document.getElementById('balanceInput').value.trim();
-        if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
-          showAlert('warn', 'أدخل رقماً صحيحاً فقط (الحد الأدنى 0.10).');
-          renderBalance();
-          return;
-        }
-        var val = parseFloat(raw);
-        if (setBalance(val, false)) {
-          showAlert('ok', 'تم تحديث الرصيد إلى ' + getBalance().toFixed(2));
-        }
-      });
-
-      // حفظ الملف الشخصي
-      document.getElementById('saveProfileBtn').addEventListener('click', function () {
-        var nameVal = document.getElementById('profileName').value.trim();
-        var bioVal = document.getElementById('profileBio').value.trim();
-        localStorage.setItem(KEYS.name, nameVal);
-        localStorage.setItem(KEYS.bio, bioVal);
-        showAlert('ok', 'تم حفظ الاسم والنبذة بنجاح.');
-      });
-
-      // ربط وفصل محفظة TON
-      function isValidTonAddress(addr) {
-        return /^(UQ|EQ)[A-Za-z0-9_-]{46}$/.test(addr) || /^0:[0-9a-fA-F]{64}$/.test(addr);
-      }
-
-      document.getElementById('connectTonBtn').addEventListener('click', function () {
-        var addr = document.getElementById('tonWalletInput').value.trim();
-        if (!isValidTonAddress(addr)) {
-          showAlert('bad', 'عنوان TON غير صالح. استخدم صيغة UQ... أو EQ... أو 0:...');
-          return;
-        }
-        localStorage.setItem(KEYS.wallet, addr);
-        renderWalletSection();
-        showAlert('ok', 'تم ربط محفظة TON وحفظها.');
-      });
-
-      document.getElementById('disconnectTonBtn').addEventListener('click', function () {
-        localStorage.removeItem(KEYS.wallet);
-        renderWalletSection();
-        showAlert('ok', 'تم فصل ربط محفظة TON.');
-      });
-
-      // تحويل 1 عملة = 1 TON
-      document.getElementById('coinsToTonBtn').addEventListener('click', function () {
-        var amt = parseFloat(document.getElementById('convertAmount').value);
-        if (isNaN(amt) || amt <= 0) {
-          showAlert('warn', 'أدخل قيمة تحويل أكبر من 0.');
-          return;
-        }
-        var currentCoins = getBalance();
-        if (round2(currentCoins - amt) < MIN_BALANCE) {
-          showAlert('warn', 'لا يمكن التحويل لأن الرصيد المتبقي يجب أن يبقى 0.10 على الأقل.');
-          return;
-        }
-        setBalance(currentCoins - amt, true);
-        setTonBalance(getTonBalance() + amt);
-        showAlert('ok', 'تم تحويل ' + amt.toFixed(2) + ' عملة إلى ' + amt.toFixed(2) + ' TON.');
-      });
-
-      document.getElementById('tonToCoinsBtn').addEventListener('click', function () {
-        var amt = parseFloat(document.getElementById('convertAmount').value);
-        if (isNaN(amt) || amt <= 0) {
-          showAlert('warn', 'أدخل قيمة تحويل أكبر من 0.');
-          return;
-        }
-        var currentTon = getTonBalance();
- 
+      async function loadMe() {
+        const d = await api("/api/me");
+        avKey = d.user.avatar_key; setBal(d.user.balance);
+        document.getElementById("pName").textContent = d.user.username;
+        document.getElementById("pAddr").textContent = d.user.dragon_address;
+        document.getElementById("pDate").textContent = `تاريخ الإنشاء: ${d.user.created_at.slice(0, 10)}`;
+        document.getElementById("inName").value = d.user.username;
+        document.getElementById("inBio").value = d.user.bio;
+        paintAv(avKey, d.user.username);
+        docu
